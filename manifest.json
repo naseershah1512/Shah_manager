@@ -1,0 +1,12 @@
+{
+  "id": "./",
+  "name": "SHAH MANAGER",
+  "short_name": "SHAH MANAGER",
+  "description": "Shah di Biryani Business Management App",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#14532d"
+}

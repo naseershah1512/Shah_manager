@@ -1,0 +1,691 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#173b2b">
+
+    <title>SHAH MANAGER</title>
+
+    <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+  <body>
+<script>
+window.addEventListener("load", async () => {
+  try {
+    await ShahDB.init();
+    console.log("SHAH MANAGER DATABASE WORKING!");
+    alert("Database successfully connected!");
+  } catch (error) {
+    console.error(error);
+    alert("Database Error: " + error.message);
+  }
+});
+</script>
+
+<section id="newOrderSection" style="padding:20px; margin:15px; background:#f4f7f4; border-radius:12px; color:#222;">
+  <h2>New Order</h2>
+
+  <label>Customer Name</label>
+  <input id="customerName" type="text" placeholder="Enter customer name"
+    style="display:block;width:100%;padding:12px;margin:8px 0 15px;box-sizing:border-box;">
+
+  <label>Order Type</label>
+  <select id="orderType"
+    style="display:block;width:100%;padding:12px;margin:8px 0 15px;">
+    <option value="Dine-in">Dine-in</option>
+    <option value="Takeaway">Takeaway</option>
+    <option value="Delivery">Delivery</option>
+  </select>
+
+  <h3>Select Food Items</h3>
+  <div id="menuItems">Loading menu...</div>
+
+  <h2>Total: Rs. <span id="billTotal">0</span></h2>
+
+  <button id="saveOrderBtn"
+    style="width:100%;padding:14px;background:#14532d;color:white;border:0;border-radius:8px;font-size:16px;">
+    Save Order
+  </button>
+
+  <p id="orderMessage"></p>
+  
+<div id="receiptArea"
+  style="display:none;margin-top:20px;padding:20px;background:white;color:#222;border:1px solid #ccc;border-radius:8px;">
+
+  <div id="receiptContent"></div>
+
+  <button id="printReceiptBtn"
+    style="width:100%;padding:12px;margin-top:15px;background:#14532d;color:white;border:0;border-radius:8px;">
+    Print Receipt
+  </button>
+
+</div>
+
+</section>
+
+<section id="menuSection" style="padding:20px;margin:15px;background:#f4f7f4;color:#222;border-radius:12px;">
+  <h2>Menu & Prices</h2>
+
+  <div id="menuList">Loading menu...</div>
+
+  <h3>Add New Item</h3>
+
+  <input id="newItemName" placeholder="Item name"
+    style="width:100%;padding:12px;box-sizing:border-box;margin-bottom:10px;">
+
+  <input id="newItemPrice" type="number" min="1" placeholder="Price in Rs."
+    style="width:100%;padding:12px;box-sizing:border-box;margin-bottom:10px;">
+
+  <button id="addMenuBtn"
+    style="padding:12px;background:#14532d;color:white;border:0;border-radius:8px;">
+    Add Menu Item
+  </button>
+
+  <p id="menuMessage"></p>
+</section>
+
+<section id="ordersHistorySection"
+  style="padding:20px;margin:15px;background:#f4f7f4;color:#222;border-radius:12px;">
+
+  <h2>Orders History</h2>
+
+  <h3>Today's Orders</h3>
+  <div id="todayOrders"></div>
+
+  <hr>
+
+  <h3>Previous Orders</h3>
+  <div id="previousOrders"></div>
+
+  <p id="historyMessage"></p>
+
+  <button id="refreshOrdersBtn"
+    style="padding:12px;background:#14532d;color:white;border:0;border-radius:8px;">
+    Refresh Orders
+  </button>
+
+</section>
+
+<section id="reportsSection"
+  style="padding:20px;margin:15px;background:#f4f7f4;color:#222;border-radius:12px;">
+
+  <h2>Business Reports</h2>
+
+  <label>Select Report Period</label>
+
+  <select id="reportPeriod"
+    style="width:100%;padding:12px;margin:10px 0;">
+    <option value="daily">Daily Report</option>
+    <option value="weekly">Weekly Report</option>
+    <option value="monthly">Monthly Report</option>
+  </select>
+
+  <button id="generateReportBtn"
+    style="width:100%;padding:12px;background:#14532d;color:white;border:0;border-radius:8px;">
+    Generate Report
+  </button>
+
+  <div id="reportResults" style="margin-top:20px;">
+  Select a period and generate report.
+</div>
+
+<div style="margin-top:25px;background:white;padding:15px;border-radius:10px;height:350px;">
+  <h3>Sales & Net Profit</h3>
+
+  <canvas id="salesProfitChart"
+    style="width:100%;height:280px;">
+  </canvas>
+</div>
+  
+</section>
+
+<header class="header" style="
+  background:
+    linear-gradient(rgba(0,35,16,0.30), rgba(0,35,16,0.55)),
+  url('shah-banner.png') center top / 100% auto no-repeat;
+    color:white;
+  text-align:center;
+  padding:35px 12px 22px;
+  min-height:320px;
+  box-sizing:border-box;
+  border-bottom:4px solid #d6ad45;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-end;
+">
+
+  <div style="
+    font-family:Georgia,serif;
+    font-size:clamp(27px,7vw,38px);
+    font-weight:bold;
+    letter-spacing:3px;
+    text-shadow:2px 2px 5px #000;
+  ">
+<span id="headerBusinessName">DI BIRYANI</span>
+  </div>
+
+  <p style="
+    color:#ffdf80;
+    font-family:Georgia,serif;
+    font-size:15px;
+    font-style:italic;
+    margin:8px 0 15px;
+    text-shadow:2px 2px 4px #000;
+  ">
+    <span id="headerTagline">Apna Andaaz. Apni Pehchaan.</span>
+  </p>
+
+  <div style="
+    background:#e5bd54;
+    color:#07351e;
+    padding:8px 25px;
+    border-radius:7px;
+    font-size:20px;
+    font-weight:bold;
+    letter-spacing:2px;
+    border:2px solid #fff0b5;
+  ">
+    SHAH MANAGER
+  </div>
+
+  <p style="
+    font-size:12px;
+    margin:7px 0 0;
+    text-shadow:1px 1px 3px #000;
+  ">
+    Restaurant Management System
+  </p>
+
+</header>
+
+<main class="container">
+
+    <section class="welcome">
+        <h1>Welcome, Owner!</h1>
+        <p>Manage your restaurant easily.</p>
+    </section>
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <p>Today's Sales</p>
+            <h2 id="sales">Rs. 0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Total Orders</p>
+            <h2 id="orders">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Expenses</p>
+            <h2 id="expenses">Rs. 0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Leftovers</p>
+            <h2 id="leftovers">0</h2>
+        </div>
+
+    </section>
+
+    <h2 class="section-title">Restaurant Management</h2>
+
+    <section class="menu-grid">
+
+        <button onclick="openPage('New Order')">
+            <span>🛒</span>
+            New Order
+        </button>
+
+        <button onclick="openPage('Orders')">
+            <span>🧾</span>
+            Orders
+        </button>
+
+        <button onclick="openPage('Menu')">
+            <span>🍛</span>
+            Menu & Prices
+        </button>
+
+        <button onclick="openPage('Stock')">
+            <span>📦</span>
+            Raw Stock
+        </button>
+<button onclick="openPage('Cooking')">
+    <span>🍳</span>
+    Cooking
+</button>
+        <button onclick="openPage('Leftovers')">
+            <span>🍱</span>
+            Cooked Leftovers
+        </button>
+
+        <button onclick="openPage('Expenses')">
+            <span>💰</span>
+            Expenses
+        </button>
+
+        <button onclick="openPage('Reports')">
+            <span>📊</span>
+            Reports
+        </button>
+
+        <button onclick="openPage('Settings')">
+            <span>⚙️</span>
+            Settings
+        </button>
+
+    </section>
+
+    <section class="footer">
+        <p>SHAH MANAGER v1.0</p>
+        <p>Apna Andaaz. Apni Pehchaan.</p>
+        <small>Restaurant Management System</small>
+    </section>
+
+</main>
+<script src="db.js"></script>
+<script src="app.js"></script>
+<section id="expensesSection"
+  style="padding:20px;margin:15px;background:#f4f7f4;color:#222;border-radius:12px;">
+
+  <h2>Daily Expenses</h2>
+
+  <h3>Today's Total: Rs. <span id="todayExpenseTotal">0</span></h3>
+
+  <h3>Add New Expense</h3>
+
+  <input
+    id="expenseAmount"
+    type="number"
+    min="1"
+    placeholder="Enter amount in Rs."
+    style="width:100%;padding:12px;box-sizing:border-box;margin-bottom:10px;">
+
+  <input
+    id="expenseDescription"
+    type="text"
+    placeholder="Description (optional)"
+    style="width:100%;padding:12px;box-sizing:border-box;margin-bottom:10px;">
+
+  <button id="addExpenseBtn"
+    style="padding:12px;background:#14532d;color:white;border:0;border-radius:8px;">
+    Add Expense
+  </button>
+
+  <h3>Today's Expense Entries</h3>
+
+  <div id="todayExpenseList"></div>
+
+  <p id="expenseMessage"></p>
+
+</section>
+    
+<section id="expensesHistorySection"
+  style="padding:20px;margin:15px;background:#f4f7f4;color:#222;border-radius:12px;">
+
+  <h2>Expenses History</h2>
+
+  <h3>Monthly Total: Rs. <span id="monthlyExpenseTotal">0</span></h3>
+
+  <h3>All Expense Records</h3>
+
+  <div id="allExpensesList">
+    Loading expenses...
+  </div>
+
+  <button id="refreshExpensesBtn"
+    style="padding:12px;background:#14532d;color:white;border:0;border-radius:8px;">
+    Refresh History
+  </button>
+
+</section>
+
+<section id="leftoversSection"
+  style="padding:20px;margin:15px;background:#f4f7f4;color:#222;border-radius:12px;">
+
+  <h2>Cooked Food Leftovers</h2>
+
+  <h3>Today's Total Leftover Plates:
+    <span id="todayLeftoverTotal">0</span>
+  </h3>
+
+  <h3>Add Leftovers</h3>
+
+  <label>Food Item</label>
+
+  <select id="leftoverFood"
+    style="width:100%;padding:12px;margin:8px 0 15px;">
+
+    <option value="Chicken Biryani">Chicken Biryani</option>
+    <option value="Rice">Rice</option>
+    <option value="Shami Kabab">Shami Kabab</option>
+
+  </select>
+
+  <label>Remaining Plates</label>
+
+  <input id="leftoverPlates"
+    type="number"
+    min="1"
+    step="1"
+    placeholder="Enter number of plates"
+    style="width:100%;padding:12px;box-sizing:border-box;margin:8px 0 15px;">
+
+  <button id="saveLeftoverBtn"
+    style="padding:12px;background:#14532d;color:white;border:0;border-radius:8px;">
+    Save Leftovers
+  </button>
+
+  <p id="leftoverMessage"></p>
+
+  <h3>Today's Leftovers Records</h3>
+
+  <div id="todayLeftoverList"></div>
+
+</section>
+
+
+<section id="stockSection"
+  style="padding:20px;margin:15px;background:#f4f7f4;color:#222;border-radius:12px;">
+
+  <h2>Raw Stock Management</h2>
+  <h3>Add Stock Item</h3>
+
+  <select id="stockName"
+    style="width:100%;padding:12px;margin-bottom:10px;">
+    <option value="">Select Ingredient</option>
+    <option value="Rice">Rice</option>
+    <option value="Chicken">Chicken</option>
+    <option value="Cooking Oil">Cooking Oil</option>
+    <option value="Dahi">Dahi</option>
+    <option value="Piyaz">Piyaz</option>
+    <option value="Tomato">Tomato</option>
+    <option value="Adrak-Lehsan Paste">Adrak-Lehsan Paste</option>
+    <option value="Biryani Masala">Biryani Masala</option>
+    <option value="Whole Spices">Whole Spices</option>
+    <option value="Dal Channa">Dal Channa</option>
+    <option value="Sugar">Sugar</option>
+    <option value="Shami Kabab Masala">Shami Kabab Masala</option>
+    <option value="Other">Other / Custom Item</option>
+  </select>
+<input id="customStockName"
+  type="text"
+  placeholder="Enter custom ingredient name"
+  style="display:none;width:100%;padding:12px;box-sizing:border-box;margin-bottom:10px;">
+
+  <label>Unit (Automatic)</label>
+  <input id="stockUnit" type="text" value="kg"
+    readonly
+    style="width:100%;padding:12px;box-sizing:border-box;margin-bottom:10px;">
+
+  <input id="stockQuantity"
+    type="number" min="0.01" step="any"
+    placeholder="Quantity"
+    style="width:100%;padding:12px;box-sizing:border-box;margin-bottom:10px;">
+
+  <input id="stockCost"
+    type="number" min="0" step="any"
+    placeholder="Total purchase cost (Rs.)"
+    style="width:100%;padding:12px;box-sizing:border-box;margin-bottom:10px;">
+
+  <button id="addStockBtn"
+    style="width:100%;padding:12px;background:#14532d;color:white;border:0;border-radius:8px;">
+    Save Stock
+  </button>
+
+  <p id="stockMessage"></p>
+
+  <h3>Available Raw Stock</h3>
+  <div id="stockList">No stock records yet.</div>
+
+</section>
+
+
+<section id="cookingSection"
+  style="padding:20px;margin:15px;background:#f4f7f4;color:#222;border-radius:12px;">
+
+  <h2>Daily Cooking Management</h2>
+
+  <label>Rice Quantity (kg)</label>
+  <input id="cookingRice" type="number"
+    min="0.1" step="any"
+    placeholder="Enter rice quantity">
+
+  <button id="calculateRecipeBtn">
+    Calculate Ingredients
+  </button>
+
+  <div id="recipeResults"></div>
+
+  <button id="confirmCookingBtn" disabled>
+    Confirm Cooking & Deduct Stock
+  </button>
+
+  <p id="cookingMessage"></p>
+
+</section>
+
+<section id="shamiCookingSection"
+  style="padding:20px;margin:15px;background:#f4f7f4;color:#222;border-radius:12px;">
+
+  <h2>Shami Kabab Cooking</h2>
+
+  <p>Base Recipe: 50 Shami Kabab</p>
+
+  <label>Number of Kabab</label>
+
+  <input id="shamiKababCount"
+    type="number"
+    min="1"
+    step="1"
+    placeholder="Enter kabab quantity"
+    style="width:100%;padding:12px;box-sizing:border-box;margin:10px 0;">
+
+  <button id="calculateShamiRecipeBtn">
+    Calculate Ingredients
+  </button>
+
+  <div id="shamiRecipeResults"></div>
+
+  <button id="confirmShamiCookingBtn" disabled>
+    Confirm Cooking & Deduct Stock
+  </button>
+
+  <p id="shamiCookingMessage"></p>
+
+</section>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+console.log("Chart.js status:", typeof Chart);
+</script>
+    <style>
+#cookingSection button {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 100%;
+  padding: 14px;
+  margin: 12px 0;
+  background: #14532d;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+}
+    </style>
+    
+<section id="settingsSection" style="
+  display:none;
+  padding:20px;
+  margin:15px;
+  background:#f4f7f4;
+  color:#222;
+  border-radius:12px;
+">
+
+  <h2 style="color:#14532d;">⚙️ Settings</h2>
+  <p>Manage your restaurant information.</p>
+
+  <h3>Business Information</h3>
+
+  <label>Business Name</label>
+  <input id="businessName" value="Shah di Biryani"
+    style="display:block;width:100%;padding:12px;margin:8px 0 15px;box-sizing:border-box;">
+
+  <label>Tagline</label>
+  <input id="businessTagline" value="Apna Andaaz. Apni Pehchaan."
+    style="display:block;width:100%;padding:12px;margin:8px 0 15px;box-sizing:border-box;">
+
+  <label>Address</label>
+  <input id="businessAddress" placeholder="Enter restaurant address"
+    style="display:block;width:100%;padding:12px;margin:8px 0 15px;box-sizing:border-box;">
+
+  <label>Phone Number</label>
+  <input id="businessPhone" type="tel" placeholder="Enter phone number"
+    style="display:block;width:100%;padding:12px;margin:8px 0 15px;box-sizing:border-box;">
+
+<h3>Appearance</h3>
+
+<label>Choose Theme</label>
+<select id="appTheme"
+  style="display:block;width:100%;padding:12px;margin:8px 0 15px;box-sizing:border-box;">
+  <option value="light">☀️ Light Theme</option>
+  <option value="dark">🌙 Dark Theme</option>
+</select>
+<hr>
+
+<h3>Backup & Restore</h3>
+
+<p>Save your business data or restore an old backup.</p>
+
+<button id="backupBtn"
+  style="width:100%;padding:12px;margin:8px 0;">
+  Download Backup
+</button>
+
+<input type="file"
+  id="restoreFile"
+  accept=".json,application/json"
+  style="display:none;">
+
+<button id="restoreBtn"
+  style="width:100%;padding:12px;margin:8px 0;">
+  Restore Backup
+</button>
+
+<p id="backupMessage"></p>
+  <hr>
+
+<h3>App Security</h3>
+
+<label>Set 4-Digit PIN</label>
+
+<input
+  type="password"
+  id="appPin"
+  maxlength="4"
+  inputmode="numeric"
+  placeholder="Enter 4-digit PIN"
+  style="width:100%;padding:12px;box-sizing:border-box;margin:8px 0;"
+>
+
+<button id="savePinBtn"
+  style="width:100%;padding:12px;margin:8px 0;">
+  Save PIN
+</button>
+<button id="removePinBtn"
+  style="
+    width:100%;
+    padding:12px;
+    margin:8px 0;
+    background:#b91c1c;
+    color:white;
+    border:0;
+    border-radius:8px;
+  ">
+  Remove PIN
+</button>
+<p id="pinMessage"></p>
+  <h3>App Information</h3>
+  <p><strong>App Name:</strong> SHAH MANAGER</p>
+  <p><strong>Version:</strong> 1.0</p>
+
+  <button id="saveSettingsBtn" style="
+    width:100%;
+    padding:14px;
+    background:#14532d;
+    color:white;
+    border:0;
+    border-radius:8px;
+    font-size:16px;
+  ">
+    Save Settings
+  </button>
+
+  <p id="settingsMessage"></p>
+
+</section>
+<div id="pinLockScreen" style="
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  background:#14532d;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+  box-sizing:border-box;
+">
+  <div style="
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    width:100%;
+    max-width:350px;
+    text-align:center;
+  ">
+    <h2 style="color:#14532d;">SHAH MANAGER</h2>
+    <p>Enter your 4-digit PIN to continue</p>
+
+    <input
+      type="password"
+      id="loginPin"
+      maxlength="4"
+      inputmode="numeric"
+      placeholder="Enter PIN"
+      style="
+        width:100%;
+        padding:14px;
+        box-sizing:border-box;
+        text-align:center;
+        font-size:22px;
+        margin:12px 0;
+      "
+    >
+
+    <button id="unlockBtn" style="
+      width:100%;
+      padding:14px;
+      background:#14532d;
+      color:white;
+      border:0;
+      border-radius:8px;
+      font-size:16px;
+    ">
+      Unlock App
+    </button>
+
+    <p id="loginMessage" style="color:red;"></p>
+  </div>
+</div>
+  </body>
+</html>
